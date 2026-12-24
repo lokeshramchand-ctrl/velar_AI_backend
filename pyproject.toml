@@ -1,0 +1,40 @@
+[project]
+name = "velar"
+version = "0.1.0"
+description = "Transaction-intelligence platform for Google Pay statements"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168,<1",
+    "httpx>=0.28,<1",
+    "pdfplumber>=0.11,<1",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "pyjwt>=2.10,<3",
+    "pymilvus>=2.6,<3",
+    "pymongo>=4.13,<5",
+    "python-multipart>=0.0.20",
+    "uvicorn>=0.34,<1",
+]
+
+[project.optional-dependencies]
+dev = ["fpdf2>=2.8,<3", "pytest>=8.3", "pytest-asyncio>=1.0", "ruff>=0.9"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
