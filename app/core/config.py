@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     # Similarity scores are model-specific: revisit min_score when embedding_model changes.
     top_k: int = Field(default=20, ge=1, le=100)
-    min_score: float = Field(default=0.55, ge=0, le=1)
+    min_score: float = Field(default=0.57, ge=0, le=1)
 
     max_upload_bytes: int = 10 * 1024 * 1024
 
