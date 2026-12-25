@@ -84,3 +84,13 @@ def test_money_and_dates_survive_the_mongodb_encoding(make_transaction):
 
     assert Transaction.model_validate(decoded) == transaction
     assert decoded["amount"] == Decimal("80634.04")
+
+
+def test_a_late_night_payment_keeps_its_local_date_after_storage(make_transaction):
+    options = CodecOptions(type_registry=TYPE_REGISTRY, tz_aware=True)
+    transaction = make_transaction(when="2026-01-03T01:30:00+05:30")  # still 2 January in UTC
+    stored = bson.encode(transaction.model_dump(), codec_options=options)
+    loaded = Transaction.model_validate(bson.decode(stored, codec_options=options))
+
+    assert "03 January 2026" in transaction.describe()
+    assert loaded.describe() == transaction.describe()

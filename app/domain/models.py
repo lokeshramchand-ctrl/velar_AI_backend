@@ -1,9 +1,12 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import AnomalyKind, Category, ExplainStatus, TransactionType
+
+# Google Pay India prints local times without an offset.
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 class DomainModel(BaseModel):
@@ -25,7 +28,8 @@ class Transaction(DomainModel):
         preposition = "to" if self.txn_type is TransactionType.DEBIT else "from"
         return (
             f"{verb} ₹{self.amount:,.2f} {preposition} {self.merchant} "
-            f"on {self.date:%d %B %Y}, category {self.category}"
+            # MongoDB returns UTC, which is still the previous day until 5:30 AM in India.
+            f"on {self.date.astimezone(IST):%d %B %Y}, category {self.category}"
         )
 
 

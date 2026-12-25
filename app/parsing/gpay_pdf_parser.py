@@ -1,17 +1,15 @@
 import io
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from decimal import Decimal
 
 import pdfplumber
 
 from app.core.enums import TransactionType
 from app.core.exceptions import StatementParseError
-from app.domain.models import Transaction
+from app.domain.models import IST, Transaction
 from app.parsing.base import ParsedStatement, StatementParser
 
-# Google Pay India prints local times without an offset.
-_IST = timezone(timedelta(hours=5, minutes=30))
 _MAX_PAGES = 200
 
 # 01 January 2026 - 31 January 2026 ₹12,345.50 ₹65,000
@@ -87,4 +85,4 @@ class GPayPdfParser(StatementParser):
 
     @staticmethod
     def _to_datetime(printed: str) -> datetime:
-        return datetime.strptime(printed, "%d %b, %Y %I:%M %p").replace(tzinfo=_IST)
+        return datetime.strptime(printed, "%d %b, %Y %I:%M %p").replace(tzinfo=IST)
