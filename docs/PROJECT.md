@@ -125,7 +125,7 @@ See [ARCHITECTURE.md](../ARCHITECTURE.md) for the class and sequence diagrams.
 
 * **Problem:** a small test model reported the wrong food total and turned a payment ID into an amount in the trillions.
 * **Cause:** it had to add numbers up itself, and IDs in the prompt looked like money.
-* **Fix:** totals are worked out in code and given to the model, IDs are left out, and any answer with an amount that is not in the prompt is replaced by the exact figures.
+* **Fix:** totals are worked out in code and given to the model, IDs are left out, and any answer with a number that is not in the prompt is replaced by the exact figures.
 * **Still open:** the model can attach a real amount to the wrong thing, such as quoting the overall total for one category.
 * **Lesson:** giving a model the right facts does not mean it will repeat them correctly.
 

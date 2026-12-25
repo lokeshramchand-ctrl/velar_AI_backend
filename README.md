@@ -6,7 +6,7 @@ about them using only your own data.
 - **Exact ingestion:** a statement is accepted only if its payments add up to the printed totals, to the paisa.
 - **Categories and alerts:** keyword rules sort each payment, and unusual or repeated ones are flagged.
 - **Grounded answers:** if nothing relevant is found, Velar says so and never calls the language model.
-- **Checked answers:** if the model is down or mentions an amount that is not in your data, you get exact
+- **Checked answers:** if the model is down or mentions a number that is not in your data, you get exact
   figures instead.
 
 Built with FastAPI, MongoDB, Milvus and Ollama. See [ARCHITECTURE.md](ARCHITECTURE.md) for the design

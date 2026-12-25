@@ -61,10 +61,14 @@ async def test_falls_back_to_exact_figures_when_the_model_is_down(explain_servic
     [
         ("Flipkart took ₹899 twice.", ExplainStatus.ANSWERED),
         ("You spent ₹3,097.00 on shopping.", ExplainStatus.ANSWERED),
+        ("Flipkart was paid twice, 3 minutes apart.", ExplainStatus.ANSWERED),
         ("You spent ₹1,100,000 on shopping.", ExplainStatus.FALLBACK),
+        ("You spent Rs 9,999 on shopping.", ExplainStatus.FALLBACK),
+        ("You spent 9999 rupees on shopping.", ExplainStatus.FALLBACK),
+        ("Shopping was 73% of your spending.", ExplainStatus.FALLBACK),
     ],
 )
-async def test_rejects_an_answer_with_an_invented_amount(explain_service, llm, answer, status):
+async def test_rejects_an_answer_with_an_invented_number(explain_service, llm, answer, status):
     llm.answer = answer
     response = await explain_service.explain("alice", "Flipkart shopping")
 
