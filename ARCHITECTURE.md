@@ -135,10 +135,10 @@ sequenceDiagram
         Service-->>User: INSUFFICIENT_CONTEXT, model never called
     end
     Service->>Mongo: load the matching transactions
-    Service->>LLM: prompt with only those transactions
+    Service->>LLM: prompt with only those transactions and their totals
     alt model answers in time
         LLM-->>User: ANSWERED with citations
-    else error or timeout
+    else error, timeout or an invented amount
         Service->>Fallback: explain(transactions, anomalies)
         Fallback-->>User: FALLBACK with exact figures
     end
@@ -153,6 +153,8 @@ sequenceDiagram
 | Two databases, no shared transaction | A crash can leave a half-saved upload. It is safe to retry, but nothing retries it for you | An outbox table with a background worker |
 | Strong consistency in Milvus | New rows are searchable at once, but each search waits for the latest writes | Session consistency, once uploads and searches share a session |
 | Top-k retrieval | Answers cover only the `top_k` best matches, so "total spent this year" can miss payments | Answer totals with a MongoDB aggregation, not a search |
-| `min_score` | A good cut-off depends on the embedding model and the data | Tune it on a set of labelled questions |
+| `min_score` | 0.57 was chosen from 16 sample questions. With `nomic-embed-text`, related ones peaked at 0.60 or more and unrelated ones at 0.55 or less, so the margin is thin | Tune it on a larger labelled set |
+| Changing the embedding model | Stored vectors no longer match new questions, and the same statement cannot be uploaded twice | A command that rebuilds the vectors from MongoDB |
+| Checking the answer | Every amount must exist in the prompt, but a real amount can still be described wrongly | A larger model, or a structured answer checked field by field |
 | `PromptGuard` | A pattern list only catches known phrasing | A trained classifier in front of it |
 | One statement layout | Only Google Pay's English layout is supported. Any other is rejected, not guessed | Another `StatementParser` |
