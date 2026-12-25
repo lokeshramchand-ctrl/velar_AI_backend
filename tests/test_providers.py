@@ -35,6 +35,7 @@ async def test_llm_returns_the_trimmed_answer():
         httpx.Response(200, text="not json"),
         httpx.Response(200, json={}),
         httpx.Response(200, json={"response": " "}),
+        httpx.Response(200, json={"response": "You spent", "done_reason": "length"}),
     ],
 )
 async def test_llm_turns_a_bad_reply_into_llm_error(reply):
