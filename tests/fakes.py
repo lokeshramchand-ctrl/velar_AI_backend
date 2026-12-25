@@ -93,12 +93,13 @@ class FakeLLMProvider(LLMProvider):
     def __init__(self) -> None:
         self.prompts: list[str] = []
         self.is_down = False
+        self.answer = "You spent money on food."
 
     async def generate(self, system: str, prompt: str) -> str:
         self.prompts.append(prompt)
         if self.is_down:
             raise LLMError("The language model is unavailable")
-        return "You spent money on food."
+        return self.answer
 
 
 def _cosine(a: list[float], b: list[float]) -> float:

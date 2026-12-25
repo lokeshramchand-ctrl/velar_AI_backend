@@ -50,10 +50,28 @@ async def test_falls_back_to_exact_figures_when_the_model_is_down(explain_servic
     response = await explain_service.explain("alice", "Flipkart shopping")
 
     assert response.status is ExplainStatus.FALLBACK
-    assert "Total spent: ₹3,097.00" in response.answer
-    assert "- Shopping: ₹3,097.00" in response.answer
-    assert "Same amount to Flipkart" in response.answer
+    assert "Spent in total, all categories: ₹3,097.00" in response.answer
+    assert "Spent on Shopping: ₹3,097.00" in response.answer
+    assert "Flagged: ₹899.00 was paid to Flipkart twice, 3 minutes apart" in response.answer
     assert len(response.citations) == 3
+
+
+@pytest.mark.parametrize(
+    ("answer", "status"),
+    [
+        ("Flipkart took ₹899 twice.", ExplainStatus.ANSWERED),
+        ("You spent ₹3,097.00 on shopping.", ExplainStatus.ANSWERED),
+        ("You spent ₹1,100,000 on shopping.", ExplainStatus.FALLBACK),
+    ],
+)
+async def test_rejects_an_answer_with_an_invented_amount(explain_service, llm, answer, status):
+    llm.answer = answer
+    response = await explain_service.explain("alice", "Flipkart shopping")
+
+    assert response.status is status
+    assert ("Spent in total, all categories: ₹3,097.00" in response.answer) is (
+        status is ExplainStatus.FALLBACK
+    )
 
 
 async def test_blocks_injection_before_any_retrieval(explain_service, vectors, llm):

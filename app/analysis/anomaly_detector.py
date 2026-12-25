@@ -38,8 +38,8 @@ class HighValueSpikeRule(AnomalyDetectorStrategy):
                 Anomaly(
                     reference=t.reference,
                     kind=AnomalyKind.HIGH_VALUE,
-                    reason=f"₹{t.amount:,.2f} is over {self._multiplier}x the usual "
-                    f"₹{typical:,.2f} for {category}",
+                    reason=f"₹{t.amount:,.2f} to {t.merchant} is over {self._multiplier}x "
+                    f"the usual ₹{typical:,.2f} for {category}",
                 )
                 for t in group
                 if t.amount > typical * self._multiplier
@@ -60,12 +60,13 @@ class DuplicateTransactionRule(AnomalyDetectorStrategy):
             key = (transaction.merchant.casefold(), transaction.amount)
             previous = last_seen.get(key)
             if previous and transaction.date - previous.date <= self._window:
+                minutes = (transaction.date - previous.date) // timedelta(minutes=1)
                 anomalies.append(
                     Anomaly(
                         reference=transaction.reference,
                         kind=AnomalyKind.DUPLICATE,
-                        reason=f"Same amount to {transaction.merchant} as {previous.reference}, "
-                        "only minutes apart",
+                        reason=f"₹{transaction.amount:,.2f} was paid to {transaction.merchant} "
+                        f"twice, {minutes} minutes apart",
                     )
                 )
             last_seen[key] = transaction

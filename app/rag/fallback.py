@@ -20,12 +20,12 @@ class DeterministicExplainer:
 
         lines = [
             f"Matching transactions: {len(transactions)}",
-            f"Total spent: ₹{sum(spent.values(), Decimal(0)):,.2f}",
-            f"Total received: ₹{received:,.2f}",
+            f"Spent in total, all categories: ₹{sum(spent.values(), Decimal(0)):,.2f}",
+            f"Received in total: ₹{received:,.2f}",
         ]
         lines += [
-            f"- {category}: ₹{amount:,.2f}"
+            f"Spent on {category}: ₹{amount:,.2f}"
             for category, amount in sorted(spent.items(), key=lambda item: item[1], reverse=True)
         ]
-        lines += [f"Flagged {a.reference}: {a.reason}" for a in anomalies]
+        lines += [f"Flagged: {a.reason}" for a in anomalies]
         return "\n".join(lines)
